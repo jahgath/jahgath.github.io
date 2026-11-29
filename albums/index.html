@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Photo Albums | Jagath Jijo</title>
+  <meta name="description" content="Photo albums from my camera." />
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="albums.css" />
+</head>
+<body>
+  <nav class="menubar">
+    <a class="logo" href="../" title="Back to BS OS" aria-label="Back to BS OS"></a>
+    <a href="../">Desktop</a>
+    <span>Photo Albums</span>
+    <span class="spacer"></span>
+  </nav>
+
+  <main class="window">
+    <header class="header">
+      <a class="close" href="../" aria-label="Close and go back to the desktop"></a>
+      <span class="title">Photo Albums</span>
+    </header>
+    <div class="statusline"><span>3 albums</span><span>Photos I take on my camera</span></div>
+    <div class="grid">
+      <!-- To add an album: add its cover to ./covers/<name>.jpg and a card like the ones below. -->
+      <a class="album" href="redwoods/">
+        <div class="cover"><img src="covers/redwoods.jpg" alt="Redwoods album cover" loading="lazy" /></div>
+        <span class="label">Redwoods</span>
+      </a>
+      <a class="album" href="mission-peak/">
+        <div class="cover"><img src="covers/mission-peak.jpg" alt="Mission Peak album cover" loading="lazy" /></div>
+        <span class="label">Mission Peak</span>
+      </a>
+      <a class="album" href="fleeted-week/">
+        <div class="cover"><img src="covers/fleeted-week.jpg" alt="Fleeted Week album cover" loading="lazy" /></div>
+        <span class="label">Fleeted Week</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
