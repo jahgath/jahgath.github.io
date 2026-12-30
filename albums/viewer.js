@@ -7,7 +7,7 @@
   var firstLayout = true;
   var pdf, zoom = 1, slots = [], rendered = {}, current = 1;
 
-  function fitWidth() { return Math.min(window.innerWidth - 24, 1100); }
+  function fitHeight() { return Math.max(240, window.innerHeight - 56 - 36); }
 
   function layout() {
     pagesEl.querySelectorAll(".page").forEach(function (el) { el.remove(); });
@@ -16,14 +16,14 @@
     for (var n = 1; n <= pdf.numPages; n++) tasks.push(pdf.getPage(n));
     Promise.all(tasks).then(function (pgs) {
       pgs.forEach(function (pg, i) {
-        var base = pg.getViewport({ scale: 1 }), w = fitWidth() * zoom, h = w * base.height / base.width;
+        var base = pg.getViewport({ scale: 1 }), h = fitHeight() * zoom, w = h * base.width / base.height;
         var el = document.createElement("div");
         el.className = "page"; el.style.width = w + "px"; el.style.height = h + "px"; el.dataset.n = i + 1;
         pagesEl.appendChild(el); slots.push({ el: el, pg: pg, w: w });
         io.observe(el);
       });
       status.remove();
-      if (firstLayout) { firstLayout = false; pagesEl.scrollTop = 0; }
+      if (firstLayout) { firstLayout = false; pagesEl.scrollLeft = 0; }
       update();
     });
   }
@@ -33,7 +33,7 @@
       var n = +e.target.dataset.n;
       if (e.isIntersecting && !rendered[n]) { rendered[n] = true; draw(slots[n - 1]); }
     });
-  }, { root: pagesEl, rootMargin: "800px 0px" });
+  }, { root: pagesEl, rootMargin: "0px 800px" });
 
   function draw(s) {
     var dpr = window.devicePixelRatio || 1, vp = s.pg.getViewport({ scale: s.w / s.pg.getViewport({ scale: 1 }).width * dpr });
@@ -43,8 +43,8 @@
   }
 
   function update() {
-    var top = pagesEl.scrollTop + pagesEl.clientHeight / 3, cur = 1;
-    slots.forEach(function (s, i) { if (s.el.offsetTop <= top) cur = i + 1; });
+    var left = pagesEl.scrollLeft + pagesEl.clientWidth / 3, cur = 1;
+    slots.forEach(function (s, i) { if (s.el.offsetLeft <= left) cur = i + 1; });
     current = cur;
     pager.textContent = cur + " / " + pdf.numPages;
   }
@@ -52,13 +52,13 @@
   function goTo(n) {
     if (!pdf) return;
     n = Math.max(1, Math.min(pdf.numPages, n));
-    slots[n - 1] && pagesEl.scrollTo({ top: slots[n - 1].el.offsetTop - 56, behavior: "smooth" });
+    slots[n - 1] && pagesEl.scrollTo({ left: Math.max(0, slots[n - 1].el.offsetLeft - Math.max(24, (pagesEl.clientWidth - slots[n - 1].w) / 2)), behavior: "smooth" });
   }
 
   function setZoom(z) {
-    var ratio = pagesEl.scrollTop / (pagesEl.scrollHeight || 1);
+    var ratio = pagesEl.scrollLeft / (pagesEl.scrollWidth || 1);
     zoom = Math.max(.5, Math.min(3, z)); layout();
-    setTimeout(function () { pagesEl.scrollTop = ratio * pagesEl.scrollHeight; }, 50);
+    setTimeout(function () { pagesEl.scrollLeft = ratio * pagesEl.scrollWidth; }, 50);
   }
 
   document.getElementById("zin").onclick = function () { setZoom(zoom + .25); };
@@ -71,6 +71,12 @@
     else if (e.key === "Home") { e.preventDefault(); goTo(1); }
     else if (e.key === "End") { e.preventDefault(); goTo(pdf.numPages); }
   });
+  // A normal mouse wheel only scrolls vertically; turn it into sideways scrolling (trackpads already send horizontal deltas).
+  pagesEl.addEventListener("wheel", function (e) {
+    if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    if (zoom > 1) return; // zoomed in: let vertical scroll work
+    e.preventDefault(); pagesEl.scrollLeft += e.deltaY;
+  }, { passive: false });
   pagesEl.addEventListener("scroll", function () { pdf && update(); });
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { pdf && layout(); }, 200); });
 
